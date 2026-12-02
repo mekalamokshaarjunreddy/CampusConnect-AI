@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+*.tar.gz
+*.zip
+.env*
+!.env.example
+.vercel/
+android/
+ios/
+assets/

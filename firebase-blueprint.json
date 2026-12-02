@@ -1,0 +1,88 @@
+{
+  "entities": {
+    "users": {
+      "title": "User Profile",
+      "description": "User account, locked institution, and campus role information",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["STUDENT", "FACULTY", "ADMIN"] },
+        "institutionId": { "type": "string" },
+        "department": { "type": "string" },
+        "rollNumber": { "type": "string" },
+        "isVerified": { "type": "boolean" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "email", "role", "institutionId"]
+    },
+    "attendance_records": {
+      "title": "Attendance Record",
+      "description": "Subject attendance logs for a student",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "institutionId": { "type": "string" },
+        "section": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "attendedHours": { "type": "number" },
+        "totalHours": { "type": "number" },
+        "percentage": { "type": "number" },
+        "status": { "type": "string" },
+        "updatedByFacultyEmail": { "type": "string" }
+      },
+      "required": ["id", "studentEmail", "institutionId", "subjectCode", "attendedHours", "totalHours"]
+    },
+    "academic_records": {
+      "title": "Academic Marks Record",
+      "description": "Mid-term and semester examination marks for a student",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "studentEmail": { "type": "string" },
+        "institutionId": { "type": "string" },
+        "subjectCode": { "type": "string" },
+        "subjectName": { "type": "string" },
+        "mid1Marks": { "type": "number" },
+        "mid2Marks": { "type": "number" },
+        "semesterMarks": { "type": "number" },
+        "facultyEmail": { "type": "string" }
+      },
+      "required": ["id", "studentEmail", "institutionId", "subjectCode"]
+    },
+    "institutions": {
+      "title": "Institution Profile",
+      "description": "Campus institutional metadata and directory settings",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "domain": { "type": "string" },
+        "shortName": { "type": "string" },
+        "accentColor": { "type": "string" }
+      },
+      "required": ["id", "name", "domain"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "Private user profile documents"
+    },
+    "/attendance_records/{recordId}": {
+      "schema": "attendance_records",
+      "description": "Collegiate student attendance tracked by subject"
+    },
+    "/academic_records/{recordId}": {
+      "schema": "academic_records",
+      "description": "Collegiate student exam marks and grades"
+    },
+    "/institutions/{institutionId}": {
+      "schema": "institutions",
+      "description": "Institution-wide settings and directory profiles"
+    }
+  }
+}

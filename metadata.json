@@ -1,0 +1,6 @@
+{
+  "name": "CampusConnect AI",
+  "description": "Multi-institution unified campus management platform for academics, logistics, timetables, transport, campus navigation, lost & found, borrow & lend, and AI assistant.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,380 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   CampusConnect AI — Obsidian Editorial Glass & React Bits Effects System
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --theme-bg: #06080E;
+  --theme-surface: rgba(12, 18, 30, 0.86);
+  --theme-surface-elevated: rgba(17, 24, 39, 0.92);
+  --theme-surface-subtle: rgba(20, 28, 46, 0.72);
+  --theme-border: rgba(255, 255, 255, 0.09);
+  --theme-border-subtle: rgba(255, 255, 255, 0.055);
+  --theme-text-main: #F8FAFC;
+  --theme-text-sub: #CBD5E1;
+  --theme-text-muted: #94A3B8;
+  --theme-primary: #3B82F6;
+  --theme-accent: #F59E0B;
+  --theme-accent-soft: #FDE68A;
+  --theme-header-bg: rgba(7, 10, 18, 0.86);
+  --theme-header-border: rgba(255, 255, 255, 0.08);
+  --theme-card-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 255, 255, 0.075);
+
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #06080E;
+  }
+
+  body {
+    background-color: #06080E;
+    color: #F8FAFC;
+    min-height: 100vh;
+    font-family: var(--font-sans);
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom sleek scrollbars */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Architectural subtle dot backdrop (React Bits DotGrid aesthetic, zero JS overhead) */
+.rb-dot-grid {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, #000 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 65% at 50% 15%, #000 35%, transparent 100%);
+}
+
+/* React Bits ShinyText effect — restrained champagne-platinum sweep */
+@keyframes rb-shiny-sweep {
+  0% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -120% 0;
+  }
+}
+
+.rb-shiny-text {
+  background-image: linear-gradient(
+    115deg,
+    rgba(248, 250, 252, 0.72) 0%,
+    rgba(248, 250, 252, 0.72) 38%,
+    #FDE68A 50%,
+    rgba(248, 250, 252, 0.72) 62%,
+    rgba(248, 250, 252, 0.72) 100%
+  );
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: rb-shiny-sweep 5.5s linear infinite;
+}
+
+.rb-shiny-text-gold {
+  background-image: linear-gradient(
+    115deg,
+    rgba(251, 191, 36, 0.78) 0%,
+    rgba(251, 191, 36, 0.78) 38%,
+    #FEF3C7 50%,
+    rgba(251, 191, 36, 0.78) 62%,
+    rgba(251, 191, 36, 0.78) 100%
+  );
+  background-size: 220% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  animation: rb-shiny-sweep 6s linear infinite;
+}
+
+/* Editorial Glass Card (explicit opt-in surface that layers smoothly with SpotlightCard) */
+.rb-editorial-card {
+  background-color: rgba(12, 18, 30, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.085);
+  box-shadow: 0 14px 34px -6px rgba(0, 0, 0, 0.58), inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+/* ==========================================================================
+   Universal Dark Surface Layer for Inner Campus Modules
+   ========================================================================== */
+.bg-white,
+.card-glass {
+  background-color: rgba(13, 19, 31, 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.095) !important;
+  color: #F8FAFC;
+  box-shadow: 0 12px 30px -4px rgba(0, 0, 0, 0.52), 0 0 0 1px rgba(255, 255, 255, 0.075);
+}
+
+.bg-slate-50,
+.bg-slate-100,
+[class*="bg-slate-50"],
+[class*="bg-slate-100"],
+[class*="bg-gray-50"],
+[class*="bg-gray-100"] {
+  background-color: rgba(20, 27, 45, 0.75) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #E2E8F0;
+}
+
+.bg-slate-200,
+[class*="bg-slate-200"],
+[class*="bg-gray-200"] {
+  background-color: rgba(30, 41, 65, 0.85) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  color: #F1F5F9;
+}
+
+/* Colored Tint Containers in Dark Mode */
+[class*="bg-blue-50"],
+[class*="bg-blue-100"] {
+  background-color: rgba(30, 58, 138, 0.36) !important;
+  border-color: rgba(59, 130, 246, 0.36) !important;
+  color: #DBEAFE !important;
+}
+
+[class*="bg-emerald-50"],
+[class*="bg-emerald-100"] {
+  background-color: rgba(6, 78, 59, 0.38) !important;
+  border-color: rgba(16, 185, 129, 0.36) !important;
+  color: #D1FAE5 !important;
+}
+
+[class*="bg-amber-50"],
+[class*="bg-amber-100"] {
+  background-color: rgba(120, 53, 15, 0.38) !important;
+  border-color: rgba(245, 158, 11, 0.36) !important;
+  color: #FEF3C7 !important;
+}
+
+[class*="bg-red-50"],
+[class*="bg-red-100"],
+[class*="bg-rose-50"],
+[class*="bg-rose-100"] {
+  background-color: rgba(127, 29, 29, 0.38) !important;
+  border-color: rgba(239, 68, 68, 0.36) !important;
+  color: #FEE2E2 !important;
+}
+
+[class*="bg-purple-50"],
+[class*="bg-purple-100"] {
+  background-color: rgba(88, 28, 135, 0.38) !important;
+  border-color: rgba(168, 85, 247, 0.36) !important;
+  color: #F3E8FF !important;
+}
+
+[class*="bg-teal-50"],
+[class*="bg-teal-100"] {
+  background-color: rgba(19, 78, 74, 0.38) !important;
+  border-color: rgba(20, 184, 166, 0.36) !important;
+  color: #CCFBF1 !important;
+}
+
+[class*="bg-indigo-50"],
+[class*="bg-indigo-100"] {
+  background-color: rgba(49, 46, 129, 0.38) !important;
+  border-color: rgba(99, 102, 241, 0.36) !important;
+  color: #E0E7FF !important;
+}
+
+/* Borders across all cards and dividers */
+.border-slate-100,
+.border-slate-200,
+.border-slate-300,
+[class*="border-slate-100"],
+[class*="border-slate-200"],
+[class*="border-slate-300"] {
+  border-color: rgba(255, 255, 255, 0.095) !important;
+}
+
+/* Universal High Contrast Text Enforcements */
+.text-slate-950,
+.text-slate-900,
+.text-slate-800 {
+  color: #F8FAFC !important;
+}
+
+/* Preserve crisp dark ink on bright solid accent buttons & badges */
+.bg-amber-300,
+.bg-amber-400,
+.bg-amber-500,
+.bg-yellow-300,
+.bg-yellow-400,
+.bg-emerald-400,
+.bg-emerald-500,
+.bg-amber-300 *,
+.bg-amber-400 *,
+.bg-amber-500 *,
+.bg-yellow-300 *,
+.bg-yellow-400 *,
+.bg-emerald-400 *,
+.bg-emerald-500 * {
+  color: #090D16 !important;
+}
+
+.text-slate-700,
+.text-slate-600 {
+  color: #CBD5E1 !important;
+}
+
+.text-slate-500,
+.text-slate-400 {
+  color: #94A3B8 !important;
+}
+
+.text-blue-900,
+.text-blue-800,
+.text-blue-700 {
+  color: #93C5FD !important;
+}
+
+.text-emerald-900,
+.text-emerald-800,
+.text-emerald-700 {
+  color: #6EE7B7 !important;
+}
+
+.text-amber-900,
+.text-amber-800,
+.text-amber-700 {
+  color: #FCD34D !important;
+}
+
+.text-indigo-900,
+.text-indigo-800,
+.text-indigo-700 {
+  color: #A5B4FC !important;
+}
+
+.text-purple-900,
+.text-purple-800,
+.text-purple-700 {
+  color: #D8B4FE !important;
+}
+
+.text-red-900,
+.text-red-800,
+.text-red-700,
+.text-rose-900,
+.text-rose-800,
+.text-rose-700 {
+  color: #FCA5A5 !important;
+}
+
+/* Header, Navigation and Footer */
+header {
+  background-color: rgba(7, 10, 18, 0.84) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+nav {
+  background-color: rgba(7, 10, 18, 0.76) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-color: rgba(255, 255, 255, 0.075) !important;
+}
+
+footer {
+  background-color: rgba(7, 10, 18, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.08) !important;
+  color: #94A3B8 !important;
+}
+
+/* Form controls */
+input, textarea, select {
+  background-color: rgba(16, 22, 38, 0.85) !important;
+  color: #F8FAFC !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: rgba(245, 158, 11, 0.6) !important;
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.2) !important;
+}
+
+input::placeholder, textarea::placeholder {
+  color: #64748B !important;
+}
+
+/* Heading Gradient Utility */
+.heading-gradient {
+  background: linear-gradient(to right, #FFFFFF, #F1F5F9, #FDE68A);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ==========================================================================
+   Dark Leaflet Map Popups & Controls
+   ========================================================================== */
+.leaflet-container {
+  background-color: #090D16 !important;
+  font-family: var(--font-sans) !important;
+}
+
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background-color: #0F172A !important;
+  color: #F8FAFC !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.7) !important;
+}
+
+.leaflet-control-zoom a {
+  background-color: #0F172A !important;
+  color: #E2E8F0 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+.leaflet-control-zoom a:hover {
+  background-color: #1E293B !important;
+  color: #FFFFFF !important;
+}
+
+.leaflet-control-attribution {
+  background-color: rgba(6, 8, 14, 0.78) !important;
+  color: #94A3B8 !important;
+}
+
+.leaflet-control-attribution a {
+  color: #93C5FD !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-shiny-text,
+  .rb-shiny-text-gold {
+    animation: none !important;
+  }
+
+  .rb-shiny-text,
+  .rb-shiny-text-gold {
+    background-image: none !important;
+    color: #FDE68A !important;
+    -webkit-text-fill-color: #FDE68A !important;
+  }
+}

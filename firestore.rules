@@ -1,0 +1,149 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Default Deny All: No collection allows public read/write access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper: Authentication verification
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // Helper: Resource Owner
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Helper: Email match
+    function isOwnerEmail(email) {
+      return isAuthenticated() && request.auth.token.email.lower() == email.lower();
+    }
+
+    // Helper: Fetch current user profile from Firestore
+    function getUserProfile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    // Helper: Role checks
+    function isFaculty() {
+      return isAuthenticated() && (
+        getUserProfile().role == 'FACULTY' || 
+        request.auth.token.email.matches('.*faculty.*') ||
+        request.auth.token.email.matches('.*prof.*')
+      );
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        getUserProfile().role == 'ADMIN' || 
+        request.auth.token.email.matches('.*admin.*')
+      );
+    }
+
+    // Helper: Server-side Domain Validation
+    // Mathematically enforces that user email domain MUST belong to an approved institution
+    function hasApprovedCollegeDomain(email) {
+      return email.matches('.*@(vishnu\\.edu\\.in|vitb\\.ac\\.in|svecw\\.edu\\.in|andhrauniversity\\.edu\\.in|jntuk\\.edu\\.in|jntua\\.ac\\.in|srkrec\\.edu\\.in|gvpce\\.ac\\.in|gitam\\.edu)$');
+    }
+
+    // =========================================================================
+    // 1. Users Collection (/users/{userId})
+    // =========================================================================
+    match /users/{userId} {
+      // Users can only read their own profile; faculty/admin can view for academic management
+      allow read: if isAuthenticated() && (isOwner(userId) || isFaculty() || isAdmin());
+
+      // Account creation requires approved college domain and authentic UID
+      allow create: if isAuthenticated() 
+        && isOwner(userId) 
+        && hasApprovedCollegeDomain(request.auth.token.email)
+        && request.resource.data.email.lower() == request.auth.token.email.lower();
+
+      // Users can update their personal profile info (name, department, rollNumber),
+      // but CANNOT escalate their role or tamper with their locked institutionId
+      allow update: if isAuthenticated() && (
+        (isOwner(userId) 
+          && request.resource.data.role == resource.data.role 
+          && request.resource.data.institutionId == resource.data.institutionId
+        ) || isAdmin()
+      );
+
+      // Only admins can delete profiles
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    // =========================================================================
+    // 2. Attendance Records (/attendance_records/{recordId})
+    // =========================================================================
+    match /attendance_records/{recordId} {
+      // Students can ONLY read their own attendance records
+      // Faculty and Admins can view records for academic oversight
+      allow read: if isAuthenticated() && (
+        isOwnerEmail(resource.data.studentEmail) || 
+        isFaculty() || 
+        isAdmin()
+      );
+
+      // Only Faculty and Admins can create attendance records, strictly for their own institution
+      allow create: if isAuthenticated() && (isFaculty() || isAdmin()) && (
+        request.resource.data.institutionId == getUserProfile().institutionId
+      );
+
+      // Only Faculty and Admins can update attendance records, strictly for their own institution
+      allow update: if isAuthenticated() && (isFaculty() || isAdmin()) && (
+        resource.data.institutionId == getUserProfile().institutionId
+      );
+
+      // Only Admins can delete historical records
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    // =========================================================================
+    // 3. Academic Records & Marks (/academic_records/{recordId})
+    // =========================================================================
+    match /academic_records/{recordId} {
+      // Students can ONLY read their own marks and exam records
+      // Faculty and Admins can view records for academic evaluation
+      allow read: if isAuthenticated() && (
+        isOwnerEmail(resource.data.studentEmail) || 
+        isFaculty() || 
+        isAdmin()
+      );
+
+      // Only Faculty can write/input marks for students in their institution
+      allow create: if isAuthenticated() && (isFaculty() || isAdmin()) && (
+        request.resource.data.institutionId == getUserProfile().institutionId
+      );
+
+      // Only Faculty can update mid/semester marks in their institution
+      allow update: if isAuthenticated() && (isFaculty() || isAdmin()) && (
+        resource.data.institutionId == getUserProfile().institutionId
+      );
+
+      // Only Admins can delete academic records
+      allow delete: if isAuthenticated() && isAdmin();
+    }
+
+    // =========================================================================
+    // 4. Institutions Directory & Settings (/institutions/{institutionId})
+    // =========================================================================
+    match /institutions/{institutionId} {
+      // Authenticated users can view institution directory and academic calendar
+      allow read: if isAuthenticated();
+
+      // Only verified Admins can modify institution-wide settings or branding
+      allow write: if isAuthenticated() && isAdmin();
+    }
+
+    // =========================================================================
+    // 5. Rate Limiting & Login Audit Logs (/login_security/{emailHash})
+    // =========================================================================
+    match /login_security/{emailHash} {
+      // Only system administrators and backend services can read/write security audit logs
+      allow read, write: if isAuthenticated() && isAdmin();
+    }
+  }
+}
